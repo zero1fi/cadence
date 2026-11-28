@@ -5,7 +5,7 @@ One Rust codebase builds both the Windows exe and the Linux (X11) binary. It rep
 
 ## Download
 
-Files are on the [releases page](https://github.com/lololyeye/cadence/releases/latest).
+Files are on the [releases page](https://github.com/zero1fi/cadence/releases/latest).
 
 | | File | How |
 |---|---|---|

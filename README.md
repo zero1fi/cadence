@@ -6,7 +6,7 @@ Built for Roblox / Blade Ball.
 
 | | Windows 10/11 | Linux Mint / Ubuntu |
 |---|---|---|
-| Get it | [`Cadence-2.0.0-Windows.zip`](https://github.com/lololyeye/cadence/releases/latest): unzip, double-click `Cadence.exe`, nothing to install (no Visual C++ runtime needed) | [`cadence_2.0.0_amd64.deb`](https://github.com/lololyeye/cadence/releases/latest): `sudo apt install ./cadence_2.0.0_amd64.deb` |
+| Get it | [`Cadence-2.0.0-Windows.zip`](https://github.com/zero1fi/cadence/releases/latest): unzip, double-click `Cadence.exe`, nothing to install (no Visual C++ runtime needed) | [`cadence_2.0.0_amd64.deb`](https://github.com/zero1fi/cadence/releases/latest): `sudo apt install ./cadence_2.0.0_amd64.deb` |
 | Source | [`rust/`](rust) | same code |
 
 The engine runs on a real-time thread with a competition mode that catches up missed clicks. It also counts the clicks the OS actually received. Tested at 300 CPS with every core saturated: 900/900 clicks in 3 s. End to end on X11: 1870 sent, 1870 received. Details in [rust/README.md](rust/README.md).
