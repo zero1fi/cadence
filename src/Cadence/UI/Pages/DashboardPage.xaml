@@ -1,0 +1,458 @@
+<UserControl x:Class="Cadence.UI.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Cadence.Controls">
+    <UserControl.Resources>
+        <!-- The hero power button: glass disc, live gauge ring and a spinning spectrum ring while on -->
+        <Style x:Key="PowerButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" Width="252" Height="252" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+                            <Grid.RenderTransform>
+                                <ScaleTransform />
+                            </Grid.RenderTransform>
+
+                            <!-- Glow (brightens when on, tinted by the active profile) -->
+                            <Ellipse x:Name="Glow" Margin="-36" Opacity="0.3" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="{Binding ActiveProfile.Color, Converter={StaticResource HexToColor}, ConverterParameter=0.45}" Offset="0.4" />
+                                        <GradientStop Color="#00FF5DA2" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+
+                            <!-- Spinning spectrum sweep (only animates while on) -->
+                            <Ellipse x:Name="Spin" Margin="-7" StrokeThickness="2.5" Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                <Ellipse.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#0022D3EE" Offset="0" />
+                                        <GradientStop Color="#FF22D3EE" Offset="0.3" />
+                                        <GradientStop Color="#FF7C8CFF" Offset="0.55" />
+                                        <GradientStop Color="#FFFF5DA2" Offset="0.8" />
+                                        <GradientStop Color="#00FF5DA2" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Stroke>
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- Gauge -->
+                            <c:RingGauge Thickness="5" TrackBrush="{StaticResource Glass.2}" ArcBrush="{StaticResource Spectrum}"
+                                         Value="{Binding Live.Ratio}" />
+
+                            <!-- Disc -->
+                            <Ellipse x:Name="Disc" Margin="18" StrokeThickness="1">
+                                <Ellipse.Fill>
+                                    <LinearGradientBrush StartPoint="0.2,0" EndPoint="0.8,1">
+                                        <GradientStop Color="#22FFFFFF" Offset="0" />
+                                        <GradientStop Color="#06FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Fill>
+                                <Ellipse.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#4DFFFFFF" Offset="0" />
+                                        <GradientStop Color="#0AFFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Stroke>
+                            </Ellipse>
+                            <Ellipse x:Name="DiscHover" Margin="18" Fill="White" Opacity="0" IsHitTestVisible="False" />
+
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="DiscHover" Storyboard.TargetProperty="Opacity" To="0.05" Duration="{StaticResource Fast}" />
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="DiscHover" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Medium}" />
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="DiscHover" Property="Opacity" Value="0.09" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding PowerOn}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.5" />
+                                            <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                    <BeginStoryboard x:Name="SpinStory">
+                                        <Storyboard Timeline.DesiredFrameRate="60">
+                                            <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                             From="0" To="360" Duration="0:0:2.6" RepeatBehavior="Forever" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="SpinStory" />
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.3" Duration="0:0:0.6" />
+                                            <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Profile card: coloured glass tile; the active one is lit and glowing -->
+        <Style x:Key="ProfileCard" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Width" Value="158" />
+            <Setter Property="Height" Value="74" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <TranslateTransform />
+                            </Grid.RenderTransform>
+                            <Border x:Name="Shadow" CornerRadius="16" Background="#01000000" Opacity="0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="{Binding Color, Converter={StaticResource HexToColor}}" BlurRadius="22" ShadowDepth="0" Opacity="0.55" />
+                                </Border.Effect>
+                            </Border>
+                            <Border CornerRadius="16" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{Binding Color, Converter={StaticResource HexToColor}, ConverterParameter=0.22}" Offset="0" />
+                                        <GradientStop Color="{Binding Color, Converter={StaticResource HexToColor}, ConverterParameter=0.04}" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{Binding Color, Converter={StaticResource HexToColor}, ConverterParameter=0.45}" Offset="0" />
+                                        <GradientStop Color="#0DFFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                            </Border>
+                            <Border x:Name="Lit" CornerRadius="16" BorderThickness="1.5" Opacity="0"
+                                    BorderBrush="{Binding Color, Converter={StaticResource HexToBrush}}" />
+                            <Grid Margin="14,11,12,10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding Color, Converter={StaticResource HexToBrush}}" VerticalAlignment="Center" Margin="0,1,8,0" />
+                                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="104" />
+                                </StackPanel>
+                                <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{StaticResource Font.Icons}" FontSize="11" HorizontalAlignment="Right"
+                                           VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{Binding Color, Converter={StaticResource HexToBrush}}" Opacity="0" />
+                                <TextBlock Grid.Row="1" VerticalAlignment="Bottom" FontSize="11.5" Foreground="{StaticResource Text.Secondary}">
+                                    <Run Text="{Binding Cps, StringFormat=0.#, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}" /><Run Text=" CPS · " /><Run Text="{Binding IntervalMs, StringFormat=0.##, Mode=OneWay}" /><Run Text=" ms" />
+                                </TextBlock>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-3" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource SameItem}">
+                                        <Binding />
+                                        <Binding Path="DataContext.ActiveProfile" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter TargetName="Check" Property="Opacity" Value="1" />
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
+                                            <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                            <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="40,0,24,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═════════════ Hero ═════════════ -->
+        <StackPanel VerticalAlignment="Center" Margin="0,-30,0,0">
+            <Button Style="{StaticResource PowerButton}" Command="{Binding TogglePowerCommand}" HorizontalAlignment="Center"
+                    ToolTip="{DynamicResource S.StartStopOrArm}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock x:Name="PowerIcon" Text="&#xE768;" FontFamily="{StaticResource Font.Icons}" FontSize="15"
+                               HorizontalAlignment="Center" Foreground="{StaticResource Text.Secondary}" Margin="0,0,0,6" />
+                    <Grid HorizontalAlignment="Center">
+                        <c:AnimatedNumber x:Name="LiveNumber" Format="0.0" Value="{Binding Live.LiveCps}" Duration="300"
+                                          FontFamily="{StaticResource Font.Display}" FontSize="58" FontWeight="SemiBold"
+                                          Typography.NumeralAlignment="Tabular" Foreground="{StaticResource Text.Primary}"
+                                          HorizontalAlignment="Center" Visibility="Collapsed" />
+                        <c:AnimatedNumber x:Name="TargetNumber" Format="0.#" Value="{Binding ActiveProfile.Cps}" Duration="220"
+                                          FontFamily="{StaticResource Font.Display}" FontSize="58" FontWeight="SemiBold"
+                                          Typography.NumeralAlignment="Tabular" Foreground="{StaticResource Text.Primary}"
+                                          HorizontalAlignment="Center" />
+                    </Grid>
+                    <TextBlock x:Name="PowerCaption" Text="{DynamicResource S.TargetCps}" Style="{StaticResource Text.Overline}" HorizontalAlignment="Center" Margin="0,-2,0,0" />
+                    <Border CornerRadius="10" Padding="11,3,11,4" Margin="0,12,0,0" HorizontalAlignment="Center" BorderThickness="1"
+                            BorderBrush="{Binding ActiveProfile.Color, Converter={StaticResource HexToBrush}}">
+                        <Border.Background>
+                            <SolidColorBrush Color="{Binding ActiveProfile.Color, Converter={StaticResource HexToColor}, ConverterParameter=0.18}" />
+                        </Border.Background>
+                        <TextBlock Text="{Binding PowerAction}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Text.Primary}" />
+                    </Border>
+                </StackPanel>
+            </Button>
+
+            <!-- Status line -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                <Ellipse Width="7" Height="7" Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}" VerticalAlignment="Center" Margin="0,1,9,0" />
+                <TextBlock Text="{Binding StatusTitle}" FontWeight="SemiBold" FontSize="14" />
+                <TextBlock Text="  ·  " Foreground="{StaticResource Text.Tertiary}" FontSize="14" />
+                <TextBlock Text="{Binding StatusDetail}" Foreground="{StaticResource Text.Secondary}" FontSize="14" />
+            </StackPanel>
+
+            <!-- Quick stats -->
+            <Border Style="{StaticResource Card}" Margin="0,24,0,0" Padding="8,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{DynamicResource S.Clicks}" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Cyan}" HorizontalAlignment="Center" />
+                        <c:AnimatedNumber Format="N0" Value="{Binding Live.TotalClicks}" Duration="250" Style="{StaticResource Text.Metric}" FontSize="19" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="1" Fill="{StaticResource Stroke.1}" Margin="0,4" />
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                        <TextBlock Text="{DynamicResource S.Session}" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding Live.SessionText}" Style="{StaticResource Text.Metric}" FontSize="19" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="3" Fill="{StaticResource Stroke.1}" Margin="0,4" />
+                    <StackPanel Grid.Column="4" HorizontalAlignment="Center">
+                        <TextBlock Text="{DynamicResource S.Peak}" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Pink}" HorizontalAlignment="Center" />
+                        <c:AnimatedNumber Format="0.0" Value="{Binding Live.PeakCps}" Duration="250" Style="{StaticResource Text.Metric}" FontSize="19" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ═════════════ Configuration ═════════════ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="28,0,0,0" Padding="0,0,16,0">
+            <StackPanel Margin="0,4,16,32" c:Motion.Stagger="True">
+
+                <!-- Profiles -->
+                <ItemsControl ItemsSource="{Binding Settings.Profiles}" Margin="0,0,0,4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ProfileCard}" ToolTip="{DynamicResource S.SwitchToThisProfile}"
+                                    Command="{Binding DataContext.ActivateProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Rate -->
+                <Border Style="{StaticResource Card}" DataContext="{Binding ActiveProfile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Accent}" Content="&#xE916;" />
+                            <TextBlock Text="{DynamicResource S.ClickRate}" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Minimum="0" Maximum="1000" Value="{Binding Cps, Converter={StaticResource LogCps}}" SmallChange="5" LargeChange="50" Margin="0,0,20,0"
+                                    ToolTip="{DynamicResource S.LogarithmicFineControlAt}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <c:NumberBox Value="{Binding Cps}" Minimum="1" Maximum="1000" Step="0.5" Decimals="2" Suffix="CPS" Width="100"
+                                             ToolTip="{DynamicResource S.ClicksPerSecond1}" />
+                                <TextBlock Text="=" Foreground="{StaticResource Text.Tertiary}" VerticalAlignment="Center" Margin="10,0" />
+                                <c:NumberBox Value="{Binding IntervalMs}" Minimum="1" Maximum="1000" Step="1" Decimals="2" Suffix="ms" Width="100"
+                                             ToolTip="{DynamicResource S.TimeBetweenClicksIn}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                                   Visibility="{Binding Cps, Converter={StaticResource AboveVis}, ConverterParameter=60}"
+                                   Text="{DynamicResource S.RobloxReadsInputOnce}" />
+                        <Grid Margin="0,14,0,0" DataContext="{Binding DataContext.Settings.General, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="{DynamicResource S.AntiCrashLimit}" FontSize="13.5" />
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0"
+                                           Text="{DynamicResource S.CapsTheRealRate}" />
+                            </StackPanel>
+                            <c:NumberBox Grid.Column="1" Value="{Binding SafeLimitCps}" Minimum="10" Maximum="1000" Step="10" Suffix="CPS" Width="100"
+                                         IsEnabled="{Binding SafeLimit}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="2" Style="{StaticResource Switch}" IsChecked="{Binding SafeLimit}" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Variation -->
+                <Border Style="{StaticResource Card}" DataContext="{Binding ActiveProfile}">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Pink}" Content="&#xE8B1;" />
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource S.HumanizeTiming}" Style="{StaticResource CardTitle}" Margin="0" />
+                                    <TextBlock Text="{DynamicResource S.VariesEachIntervalNaturally}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Randomize}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Margin="0,14,0,2" IsEnabled="{Binding Randomize}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="96" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Minimum="0" Maximum="40" Value="{Binding JitterPercent}" SmallChange="1" LargeChange="5" Margin="0,0,20,0" />
+                            <c:NumberBox Grid.Column="1" Value="{Binding JitterPercent}" Minimum="0" Maximum="40" Suffix="± %" Width="96" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Output -->
+                <Border Style="{StaticResource Card}" DataContext="{Binding ActiveProfile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Cyan}" Content="&#xE962;" />
+                            <TextBlock Text="{DynamicResource S.Input}" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <Border Style="{StaticResource Segmented}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.LeftClick}" GroupName="Output"
+                                             IsChecked="{Binding Output, Converter={StaticResource EnumEq}, ConverterParameter=Left}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.RightClick}" GroupName="Output"
+                                             IsChecked="{Binding Output, Converter={StaticResource EnumEq}, ConverterParameter=Right}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.MiddleClick}" GroupName="Output"
+                                             IsChecked="{Binding Output, Converter={StaticResource EnumEq}, ConverterParameter=Middle}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.KeyboardKey}" GroupName="Output"
+                                             IsChecked="{Binding Output, Converter={StaticResource EnumEq}, ConverterParameter=Key}" />
+                            </StackPanel>
+                        </Border>
+                        <c:SettingRow Header="{DynamicResource S.KeyToPress}" Description="{DynamicResource S.SentAsAHardware}"
+                                      Visibility="{Binding Output, Converter={StaticResource EnumVis}, ConverterParameter=Key}">
+                            <c:HotkeyBox Hotkey="{Binding OutputKey}" AllowMouse="False" AllowModifiers="False" AllowEmpty="False" />
+                        </c:SettingRow>
+                        <c:SettingRow Header="{DynamicResource S.PressDuration}" Description="{DynamicResource S.HowLongEachPress}">
+                            <c:NumberBox Value="{Binding PressMs}" Minimum="0" Maximum="500" Suffix="ms" />
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activation -->
+                <Border Style="{StaticResource Card}" DataContext="{Binding ActiveProfile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Amber}" Content="&#xE765;" />
+                            <TextBlock Text="{DynamicResource S.Activation}" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <Border Style="{StaticResource Segmented}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Toggle}" GroupName="Mode" MinWidth="96"
+                                             IsChecked="{Binding Mode, Converter={StaticResource EnumEq}, ConverterParameter=Toggle}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.HoldToClick}" GroupName="Mode" MinWidth="96"
+                                             IsChecked="{Binding Mode, Converter={StaticResource EnumEq}, ConverterParameter=Hold}" />
+                            </StackPanel>
+                        </Border>
+                        <c:SettingRow Header="{DynamicResource S.Shortcut}" Description="{DynamicResource S.WorksGloballyEvenWhile}">
+                            <c:HotkeyBox Hotkey="{Binding Trigger}" />
+                        </c:SettingRow>
+                        <Border CornerRadius="10" Background="#14FFB547" BorderBrush="#33FFB547" BorderThickness="1" Padding="12,9" Margin="0,0,0,6"
+                                Visibility="{Binding DataContext.ShortcutWarning, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Font.Icons}" Foreground="{StaticResource Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding DataContext.ShortcutWarning, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           Foreground="{StaticResource Text.Secondary}" FontSize="12.5" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Targeting -->
+                <Border Style="{StaticResource Card}" DataContext="{Binding ActiveProfile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Green}" Content="&#xE707;" />
+                            <TextBlock Text="{DynamicResource S.Targeting}" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <c:SettingRow Header="{DynamicResource S.OnlyClickInThe}" Description="{DynamicResource S.PausesAutomaticallyWheneverAnother}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RestrictToTarget}" />
+                        </c:SettingRow>
+                        <c:SettingRow Header="{DynamicResource S.GameProcess}" Description="{DynamicResource S.ExecutableNameWithoutExe}"
+                                      IsEnabled="{Binding RestrictToTarget}">
+                            <TextBox Text="{Binding TargetProcess, UpdateSourceTrigger=LostFocus}" Width="180" />
+                        </c:SettingRow>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0"
+                                   Text="{DynamicResource S.ClicksAreNeverSent}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

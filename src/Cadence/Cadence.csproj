@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Cadence</AssemblyName>
+    <RootNamespace>Cadence</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Cadence.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Cadence</Product>
+    <Description>Precision auto clicker with in-game HUD</Description>
+    <Copyright>© 2026</Copyright>
+
+    <!-- Lean runtime footprint -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cadence.Harness" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Cadence.ico" />
+    <Resource Include="Assets\CadenceActive.ico" />
+  </ItemGroup>
+
+</Project>

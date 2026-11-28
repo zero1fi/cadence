@@ -1,0 +1,444 @@
+<UserControl x:Class="Cadence.UI.Pages.HudPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Cadence.Controls"
+             xmlns:o="clr-namespace:Cadence.Overlay">
+    <UserControl.Resources>
+        <Style x:Key="AnchorDot" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Dot" Width="14" Height="9" CornerRadius="3" Background="{StaticResource Glass.4}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Dot" Property="Background" Value="{StaticResource Accent.Gradient}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Dot" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Theme preset chip: gradient tile with its name -->
+        <Style x:Key="ThemeChip" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root">
+                            <Grid.RenderTransform>
+                                <TranslateTransform />
+                            </Grid.RenderTransform>
+                            <Border CornerRadius="12" Background="{TemplateBinding Background}" />
+                            <Border CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#00000000" Offset="0.35" />
+                                        <GradientStop Color="#99000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Ring" CornerRadius="12" BorderThickness="1.5" BorderBrush="White" Opacity="0" />
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="White" FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Bottom" Margin="10,0,0,7" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="0.7" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-3" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="40,0,24,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═════════════ Live preview ═════════════ -->
+        <StackPanel>
+            <Border x:Name="Stage" Height="440" CornerRadius="18" ClipToBounds="True" BorderBrush="{StaticResource Stroke.1}" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF1B2440" Offset="0" />
+                        <GradientStop Color="#FF2A1B3D" Offset="0.55" />
+                        <GradientStop Color="#FF0F1A24" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <!-- faux game scenery so transparency and blur read correctly -->
+                    <Ellipse Width="260" Height="260" Margin="120,-60,-80,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#AAFF6B5A" Offset="0" />
+                                <GradientStop Color="#00FF6B5A" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="300" Height="300" Margin="-90,0,0,-110" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#9922D3EE" Offset="0" />
+                                <GradientStop Color="#0022D3EE" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Viewbox x:Name="PreviewBox" Stretch="Uniform" StretchDirection="DownOnly" Margin="22" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <o:HudView x:Name="Preview" />
+                    </Viewbox>
+                    <TextBlock Text="{DynamicResource S.Preview}" Style="{StaticResource Text.Overline}" Foreground="#80FFFFFF" Margin="16,12,0,0" />
+                </Grid>
+            </Border>
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="EditButton" Command="{Binding ToggleHudEditCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7C2;" FontFamily="{StaticResource Font.Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock x:Name="EditLabel" Text="{DynamicResource S.MoveAmpResize}" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Click="OnResetPosition">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource Font.Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{DynamicResource S.ResetPosition}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <TextBlock x:Name="EditHint" Style="{StaticResource Text.Caption}" Margin="2,12,0,0" />
+        </StackPanel>
+
+        <!-- ═════════════ Settings ═════════════ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="28,0,0,0">
+            <StackPanel Margin="0,4,16,32" DataContext="{Binding Settings.Hud}" c:Motion.Stagger="True">
+
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Accent}" Content="&#xE7F4;" />
+                    <TextBlock Text="{DynamicResource S.Overlay}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <c:SettingRow Header="{DynamicResource S.ShowHud}" Description="{DynamicResource S.FloatsAboveEveryWindow}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.ClickThrough}" Description="{DynamicResource S.MouseInputPassesStraight}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ClickThrough}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Display}" Description="{DynamicResource S.MonitorTheHudIs}">
+                    <ComboBox x:Name="MonitorBox" Width="240" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              ItemsSource="{Binding Hud.MonitorList}" SelectedItem="{Binding Hud.SelectedMonitor, Mode=TwoWay}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.SnapTo}" Description="{DynamicResource S.QuickPlacementOnThe}">
+                    <Border Style="{StaticResource Segmented}" Padding="4">
+                        <UniformGrid x:Name="AnchorGrid" Columns="3" Rows="3">
+                            <Button Style="{StaticResource AnchorDot}" Tag="TopLeft" Click="OnAnchor" ToolTip="{DynamicResource S.TopLeft}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="TopCenter" Click="OnAnchor" ToolTip="{DynamicResource S.TopCenter}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="TopRight" Click="OnAnchor" ToolTip="{DynamicResource S.TopRight}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="MiddleLeft" Click="OnAnchor" ToolTip="{DynamicResource S.MiddleLeft}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="Center" Click="OnAnchor" ToolTip="{DynamicResource S.Center}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="MiddleRight" Click="OnAnchor" ToolTip="{DynamicResource S.MiddleRight}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="BottomLeft" Click="OnAnchor" ToolTip="{DynamicResource S.BottomLeft}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="BottomCenter" Click="OnAnchor" ToolTip="{DynamicResource S.BottomCenter}" />
+                            <Button Style="{StaticResource AnchorDot}" Tag="BottomRight" Click="OnAnchor" ToolTip="{DynamicResource S.BottomRight}" />
+                        </UniformGrid>
+                    </Border>
+                </c:SettingRow>
+
+                </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Cyan}" Content="&#xE8FD;" />
+                    <TextBlock Text="{DynamicResource S.Elements}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <WrapPanel>
+                    <WrapPanel.Resources>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Orientation" Value="Horizontal" />
+                            <Setter Property="Width" Value="190" />
+                            <Setter Property="Margin" Value="0,8" />
+                        </Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                            <Setter Property="Margin" Value="12,0,0,0" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+                    </WrapPanel.Resources>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowStatus}" /><TextBlock Text="{DynamicResource S.Status}" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowCps}" /><TextBlock Text="{DynamicResource S.CurrentCps}" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowTarget}" /><TextBlock Text="{DynamicResource S.TargetCps2}" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowFps}" /><TextBlock Text="FPS" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowClicks}" /><TextBlock Text="{DynamicResource S.TotalClicks}" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowTimer}" /><TextBlock Text="{DynamicResource S.SessionTimer}" /></StackPanel>
+                    <StackPanel><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowImage}" /><TextBlock Text="{DynamicResource S.GifImage}" /></StackPanel>
+                </WrapPanel>
+
+                </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Amber}" Content="&#xE80A;" />
+                    <TextBlock Text="{DynamicResource S.Layout}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <Border Style="{StaticResource Segmented}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Expanded}" GroupName="HudLayout" MinWidth="96"
+                                     IsChecked="{Binding Layout, Converter={StaticResource EnumEq}, ConverterParameter=Expanded}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Compact}" GroupName="HudLayout" MinWidth="96"
+                                     IsChecked="{Binding Layout, Converter={StaticResource EnumEq}, ConverterParameter=Compact}" />
+                    </StackPanel>
+                </Border>
+                <c:SettingRow Header="{DynamicResource S.Width}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="110" Maximum="420" Value="{Binding Width}" SmallChange="2" LargeChange="10" />
+                        <c:NumberBox Value="{Binding Width}" Minimum="110" Maximum="420" Suffix="px" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.FitHeightToContent}" Description="{DynamicResource S.GrowsAndShrinksWith}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoHeight}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Height}" IsEnabled="{Binding AutoHeight, Converter={StaticResource Not}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="48" Maximum="720" Value="{Binding Height}" SmallChange="2" LargeChange="10" />
+                        <c:NumberBox Value="{Binding Height}" Minimum="48" Maximum="720" Suffix="px" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+
+                </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Pink}" Content="&#xE771;" />
+                    <TextBlock Text="{DynamicResource S.Theme}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource S.OneClickLooksEverything}" />
+                <WrapPanel Margin="0,14,0,6">
+                    <Button Style="{StaticResource ThemeChip}" Tag="Midnight" Click="OnTheme" Content="{DynamicResource S.Midnight}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7C8CFF" Offset="0" /><GradientStop Color="#B07CFF" Offset="0.6" /><GradientStop Color="#0C0E15" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                    <Button Style="{StaticResource ThemeChip}" Tag="Neon" Click="OnTheme" Content="{DynamicResource S.Neon}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#22D3EE" Offset="0" /><GradientStop Color="#FF2BD6" Offset="0.6" /><GradientStop Color="#07060F" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                    <Button Style="{StaticResource ThemeChip}" Tag="Sakura" Click="OnTheme" Content="{DynamicResource S.Sakura}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF8FB8" Offset="0" /><GradientStop Color="#FFC6E0" Offset="0.6" /><GradientStop Color="#1A0E14" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                    <Button Style="{StaticResource ThemeChip}" Tag="Ocean" Click="OnTheme" Content="{DynamicResource S.Ocean}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#38BDF8" Offset="0" /><GradientStop Color="#34D399" Offset="0.6" /><GradientStop Color="#071722" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                    <Button Style="{StaticResource ThemeChip}" Tag="Sunset" Click="OnTheme" Content="{DynamicResource S.Sunset}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FB923C" Offset="0" /><GradientStop Color="#F43F5E" Offset="0.6" /><GradientStop Color="#1A0D0A" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                    <Button Style="{StaticResource ThemeChip}" Tag="Mono" Click="OnTheme" Content="{DynamicResource S.Mono}">
+                        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E5E7EB" Offset="0" /><GradientStop Color="#6B7280" Offset="0.6" /><GradientStop Color="#0A0A0A" Offset="1" /></LinearGradientBrush></Button.Background>
+                    </Button>
+                </WrapPanel>
+                <c:SettingRow Header="{DynamicResource S.GradientAccent}" Description="{DynamicResource S.BlendTheAccentInto}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Gradient}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.SecondColour}" IsEnabled="{Binding Gradient}">
+                    <c:ColorPicker Color="{Binding SecondaryColor}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.PanelColour}" Description="{DynamicResource S.TintBehindTheStats}">
+                    <c:ColorPicker Color="{Binding BackgroundColor}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Border}">
+                    <Border Style="{StaticResource Segmented}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.None}" GroupName="HudBorder"
+                                         IsChecked="{Binding Border, Converter={StaticResource EnumEq}, ConverterParameter=None}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Subtle}" GroupName="HudBorder"
+                                         IsChecked="{Binding Border, Converter={StaticResource EnumEq}, ConverterParameter=Subtle}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Accent}" GroupName="HudBorder"
+                                         IsChecked="{Binding Border, Converter={StaticResource EnumEq}, ConverterParameter=Accent}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Animated}" GroupName="HudBorder" ToolTip="{DynamicResource S.ALightThatTravels}"
+                                         IsChecked="{Binding Border, Converter={StaticResource EnumEq}, ConverterParameter=Animated}" />
+                        </StackPanel>
+                    </Border>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Glow}" Description="{DynamicResource S.AccentLightInThe}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="0" Maximum="100" Value="{Binding GlowStrength, Converter={StaticResource Pct}}" SmallChange="1" LargeChange="10" />
+                        <c:NumberBox Value="{Binding GlowStrength, Converter={StaticResource Pct}}" Minimum="0" Maximum="100" Suffix="%" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Font}">
+                    <Border Style="{StaticResource Segmented}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Modern}" GroupName="HudFont"
+                                         IsChecked="{Binding Font, Converter={StaticResource EnumEq}, ConverterParameter=Modern}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Gaming}" GroupName="HudFont" FontFamily="Bahnschrift"
+                                         IsChecked="{Binding Font, Converter={StaticResource EnumEq}, ConverterParameter=Gaming}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Mono}" GroupName="HudFont" FontFamily="Cascadia Mono, Consolas"
+                                         IsChecked="{Binding Font, Converter={StaticResource EnumEq}, ConverterParameter=Mono}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Classic}" GroupName="HudFont" FontFamily="Segoe UI"
+                                         IsChecked="{Binding Font, Converter={StaticResource EnumEq}, ConverterParameter=Classic}" />
+                        </StackPanel>
+                    </Border>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.TextSize}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="80" Maximum="160" Value="{Binding TextScale, Converter={StaticResource Pct}}" SmallChange="1" LargeChange="10" />
+                        <c:NumberBox Value="{Binding TextScale, Converter={StaticResource Pct}}" Minimum="80" Maximum="160" Suffix="%" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.ColouredValues}" Description="{DynamicResource S.NumbersTakeTheAccent}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ColoredValues}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Labels}" Description="{DynamicResource S.CpsTargetClicksNext}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowLabels}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.TextShadow}" Description="{DynamicResource S.KeepsTextReadableOver}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding TextShadow}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.CpsGauge}" Description="{DynamicResource S.BarUnderTheLive}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowGauge}" />
+                </c:SettingRow>
+                </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Accent}" Content="&#xE790;" />
+                    <TextBlock Text="{DynamicResource S.Appearance}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <c:SettingRow Header="{DynamicResource S.Opacity}" Description="{DynamicResource S.OverallVisibilityOfThe}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="20" Maximum="100" Value="{Binding Opacity, Converter={StaticResource Pct}}" SmallChange="1" LargeChange="10" />
+                        <c:NumberBox Value="{Binding Opacity, Converter={StaticResource Pct}}" Minimum="20" Maximum="100" Suffix="%" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Background}" Description="{DynamicResource S.TintStrengthBehindThe}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="0" Maximum="100" Value="{Binding BackgroundOpacity, Converter={StaticResource Pct}}" SmallChange="1" LargeChange="10" />
+                        <c:NumberBox Value="{Binding BackgroundOpacity, Converter={StaticResource Pct}}" Minimum="0" Maximum="100" Suffix="%" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.BackgroundBlur}" Description="{DynamicResource S.FrostedGlassBlurOf}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Blur}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.CornerRadius}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="0" Maximum="32" Value="{Binding CornerRadius}" SmallChange="1" LargeChange="4" />
+                        <c:NumberBox Value="{Binding CornerRadius}" Minimum="0" Maximum="32" Suffix="px" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.AccentColour}" Description="{DynamicResource S.StatusLightGaugeAnd}">
+                    <c:ColorPicker Color="{Binding AccentColor}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.TextColour}">
+                    <c:ColorPicker Color="{Binding TextColor}" />
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.AnimationIntensity}" Description="{DynamicResource S.NumberEasingPulseAnd}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="0" Maximum="100" Value="{Binding AnimationIntensity, Converter={StaticResource Pct}}" SmallChange="1" LargeChange="10" />
+                        <c:NumberBox Value="{Binding AnimationIntensity, Converter={StaticResource Pct}}" Minimum="0" Maximum="100" Suffix="%" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+
+                </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <ContentControl Style="{StaticResource CardBadge}" Tag="{StaticResource Green}" Content="&#xE8B9;" />
+                    <TextBlock Text="{DynamicResource S.GifImage}" Style="{StaticResource CardTitle}" />
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE8B9;" FontFamily="{StaticResource Font.Icons}" FontSize="15" Foreground="{StaticResource Text.Tertiary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding ImagePath, Converter={StaticResource FileName}}" Style="{StaticResource Text.Body}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <Button Command="{Binding ImportImageCommand}" Style="{StaticResource Button.Accent}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE898;" FontFamily="{StaticResource Font.Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{DynamicResource S.Import}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ClearImageCommand}" Content="{DynamicResource S.Remove}" Margin="10,0,0,0" />
+                    </StackPanel>
+                </Grid>
+                <c:SettingRow Header="{DynamicResource S.Size}" Padding="0,18,0,14">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="200" Minimum="24" Maximum="280" Value="{Binding ImageSize}" SmallChange="2" LargeChange="10" />
+                        <c:NumberBox Value="{Binding ImageSize}" Minimum="24" Maximum="280" Suffix="px" Margin="14,0,0,0" />
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Header="{DynamicResource S.Position}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource Segmented}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Top}" GroupName="ImgPlace"
+                                             IsChecked="{Binding ImagePlacement, Converter={StaticResource EnumEq}, ConverterParameter=Top}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource S.Bottom}" GroupName="ImgPlace"
+                                             IsChecked="{Binding ImagePlacement, Converter={StaticResource EnumEq}, ConverterParameter=Bottom}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Segmented}" Margin="10,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" MinWidth="40" GroupName="ImgAlign" ToolTip="{DynamicResource S.AlignLeft}"
+                                             IsChecked="{Binding ImageAlignment, Converter={StaticResource EnumEq}, ConverterParameter=Left}">
+                                    <TextBlock Text="&#xE8E4;" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource Segment}" MinWidth="40" GroupName="ImgAlign" ToolTip="{DynamicResource S.Center}"
+                                             IsChecked="{Binding ImageAlignment, Converter={StaticResource EnumEq}, ConverterParameter=Center}">
+                                    <TextBlock Text="&#xE8E3;" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource Segment}" MinWidth="40" GroupName="ImgAlign" ToolTip="{DynamicResource S.AlignRight}"
+                                             IsChecked="{Binding ImageAlignment, Converter={StaticResource EnumEq}, ConverterParameter=Right}">
+                                    <TextBlock Text="&#xE8E2;" FontFamily="{StaticResource Font.Icons}" FontSize="12" />
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </c:SettingRow>
+                </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

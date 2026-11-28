@@ -1,0 +1,98 @@
+/* Cadence — dark glass theme (GTK 3) */
+@define-color accent #7C5CFF;
+@define-color text #ECEEF6;
+@define-color muted rgba(236, 238, 246, 0.55);
+
+window.cadence, window.cadence .background { background-color: #0B0C12; color: @text; }
+window.cadence * { font-family: "Ubuntu", "Noto Sans", "DejaVu Sans", sans-serif; }
+
+/* header bar */
+window.cadence headerbar {
+  background: linear-gradient(to bottom, rgba(22, 23, 34, 0.98), rgba(14, 15, 22, 0.98));
+  border: none; box-shadow: inset 0 -1px rgba(255, 255, 255, 0.06);
+  min-height: 52px; padding: 0 10px;
+}
+window.cadence headerbar .title { font-weight: 700; color: @text; }
+window.cadence headerbar button.titlebutton { color: @muted; border-radius: 99px; background: transparent; box-shadow: none; border: none; }
+window.cadence headerbar button.titlebutton:hover { background: rgba(255, 255, 255, 0.08); color: @text; }
+.brand { font-weight: 800; font-size: 15px; letter-spacing: 1px; }
+
+.nav { background: rgba(255, 255, 255, 0.05); border-radius: 99px; padding: 4px; border: 1px solid rgba(255, 255, 255, 0.07); }
+.nav button {
+  background: transparent; border: none; box-shadow: none; color: @muted; border-radius: 99px;
+  padding: 6px 18px; font-weight: 600; transition: all 220ms ease-out;
+}
+.nav button:hover { color: @text; background: rgba(255, 255, 255, 0.06); }
+.nav button:checked {
+  color: white; background: linear-gradient(120deg, @accent, shade(@accent, 0.75));
+  box-shadow: 0 4px 14px alpha(@accent, 0.45);
+}
+
+/* glass cards */
+.card {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transition: all 250ms ease-out;
+}
+.card:hover { border-color: rgba(255, 255, 255, 0.15); }
+.card-title { font-weight: 700; font-size: 14px; color: @text; }
+.card-sub, .muted { color: @muted; font-size: 12px; }
+.big { font-size: 26px; font-weight: 800; }
+.huge { font-size: 34px; font-weight: 800; }
+.section { font-weight: 800; font-size: 12px; color: @muted; }
+.state-label { font-size: 22px; font-weight: 800; }
+.state-clicking { color: #34D399; }
+.state-paused { color: #F59E0B; }
+.state-idle { color: @text; }
+.warn { color: #FBBF24; }
+
+/* profile chips */
+.profile {
+  background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px; padding: 12px 16px; color: @text; box-shadow: none;
+  transition: all 200ms ease-out; min-width: 150px;
+}
+.profile:hover { background: rgba(255, 255, 255, 0.08); }
+.profile.selected { background: alpha(@accent, 0.22); border-color: alpha(@accent, 0.9); box-shadow: 0 6px 20px alpha(@accent, 0.35); }
+.profile .p-name { font-weight: 700; font-size: 14px; }
+.profile .p-sub { color: @muted; font-size: 12px; }
+.add { border-style: dashed; color: @muted; min-width: 60px; }
+
+/* controls */
+button { border-radius: 12px; }
+.pill, button.flat-pill {
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.10);
+  color: @text; box-shadow: none; padding: 6px 14px; transition: all 180ms ease-out;
+}
+.pill:hover { background: rgba(255, 255, 255, 0.13); }
+.primary { background: linear-gradient(120deg, @accent, shade(@accent, 0.75)); color: white; border: none; font-weight: 700; }
+.danger { color: #FB7185; }
+.hotkey { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; font-weight: 700; min-width: 130px; }
+.hotkey.capturing { background: alpha(@accent, 0.35); border-color: @accent; }
+.swatch { min-width: 24px; min-height: 24px; padding: 0; margin: 0; border-radius: 99px; border: 2px solid rgba(255, 255, 255, 0.15); }
+.swatch:checked, .swatch.selected { border-color: white; }
+
+entry, spinbutton, combobox button, .combo {
+  background: rgba(0, 0, 0, 0.25); color: @text; border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px; box-shadow: none;
+}
+entry:focus, spinbutton:focus { border-color: @accent; }
+spinbutton button { background: transparent; border: none; color: @muted; }
+scale trough { background: rgba(255, 255, 255, 0.10); border-radius: 99px; min-height: 6px; border: none; }
+scale highlight { background: linear-gradient(to right, shade(@accent, 0.8), @accent); border-radius: 99px; }
+scale slider { background: white; border-radius: 99px; min-width: 16px; min-height: 16px; border: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+switch { background: rgba(255, 255, 255, 0.12); border-radius: 99px; border: none; }
+switch:checked { background: @accent; }
+switch slider { background: white; border-radius: 99px; border: none; min-width: 22px; min-height: 22px; }
+checkbutton check { border-radius: 6px; }
+checkbutton check:checked { background: @accent; border-color: @accent; color: white; }
+scrolledwindow, viewport, stack, .page { background: transparent; }
+menu, .menu, popover { background: #161722; color: @text; }
+
+/* toast */
+.toast {
+  background: rgba(20, 21, 32, 0.95); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 99px;
+  padding: 10px 20px; color: @text; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.banner { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 14px; padding: 10px 14px; }
